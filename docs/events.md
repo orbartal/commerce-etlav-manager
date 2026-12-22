@@ -220,7 +220,7 @@ For the MVP, Generator is responsible for:
 
 Kafka ordering is discussed in [Section 7.10](#710-kafka-integration).
 
-#### Deterministic Identity
+### Deterministic Identity
 
 Each predefined Generator scenario has:
 
@@ -285,7 +285,7 @@ Example:
 2026-01-15T14:32:18.000Z
 ```
 
-#### Timestamp Ownership
+### Timestamp Ownership
 
 Generator initializes the original event timestamps:
 
@@ -426,7 +426,7 @@ This example is illustrative.
 
 The final field requirements and timestamp ownership will be defined in subsequent revisions.
 
-#### Ingestor Storage Envelope
+### Ingestor Storage Envelope
 
 Kafka contains the complete original Generator event as a JSON object.
 
@@ -613,7 +613,7 @@ Generator produces synthetic commerce events using:
 - Deterministic generation settings.
 - Synthetic client event comments.
 
-#### Generation Configuration
+### Generation Configuration
 
 Each Generator scenario is defined by a scenario JSON file and a dedicated Python generation script.
 
@@ -627,7 +627,7 @@ The event publication rate is configurable independently of event initialization
 
 See the Generator repository for detailed configuration, initialization, and publication requirements.
 
-#### Determinism
+### Determinism
 
 Repeated publication of the same scenario produces identical original events.
 
@@ -677,7 +677,7 @@ This allows events from the same dataset to be routed consistently to the same p
 - Kafka preserves record order within a partition.
 - Kafka does not guarantee global ordering across partitions.
 
-#### Event Ordering
+### Event Ordering
 
 Generator assigns `eventSequence`.
 
@@ -689,7 +689,7 @@ Duplicate deliveries may occur during downstream processing.
 
 Advanced versions may introduce gap detection, event reordering, and stronger delivery guarantees.
 
-#### Duplicate Event Delivery
+### Duplicate Event Delivery
 
 Generator produces unique logical events.
 
@@ -761,7 +761,7 @@ Examples:
 - Compare customer sentiment across product categories.
 - Combine text insights with revenue and purchasing trends.
 
-#### Raw and Processed Data
+### Raw and Processed Data
 
 Raw events preserve the original Generator event data.
 
