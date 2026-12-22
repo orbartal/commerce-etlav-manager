@@ -91,14 +91,14 @@ Users will be able to query structured analytics such as:
 - Product performance.
 - Customer journeys.
 - Funnel behavior.
-- Returns.
+- Returns (advanced version only).
 - Geographic trends.
 
 Example questions include:
 
 - What was today's revenue?
 - Which product has the highest conversion rate?
-- Which products have rapidly increasing return rates?
+- Which products have rapidly increasing return rates? (Advanced version only.)
 - Which countries generate the most purchases?
 
 > **TODO:** Add API and SQL examples.
@@ -109,7 +109,7 @@ Users will be able to query semantic information such as:
 
 - Common customer complaints.
 - Emerging product problems.
-- Reasons for returns.
+- Reasons for returns (advanced version only).
 - Changes in customer sentiment or reported issues.
 
 Example questions include:
@@ -117,7 +117,7 @@ Example questions include:
 - What problems are customers describing?
 - Why are customers unhappy with Product X?
 - What new complaint appeared this week?
-- What are the main reasons customers return Product X?
+- What are the main reasons customers return Product X? (Advanced version only.)
 
 > **TODO:** Add AI/ML API examples.
 
@@ -125,14 +125,23 @@ Example questions include:
 
 Combined analysis connects structured trends with semantic information.
 
-Example:
+### MVP Example
+
+> Which products have the highest sales volume, and what requirements are customers describing for those products?
+
+The structured analytical system identifies the products with the highest sales volume.
+
+The AI/ML system analyzes related client event comments to identify common customer requirements.
+
+### Advanced Version Example
 
 > Which products have rapidly increasing return rates, and what problems are customers describing for those products?
 
-The structured analytical system identifies the affected products. \
+The structured analytical system identifies the affected products.
+
 The AI/ML system analyzes related free text to identify and summarize customer-reported problems.
 
-> **TODO:** Add complete combined-analysis examples.
+This example requires return events, which are outside the MVP scope.
 
 ## 3.8 Website and APIs
 
