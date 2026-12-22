@@ -168,8 +168,8 @@ Status values:
 | # | Milestone | Result | Affected Components |
 |---:|---|---|---|
 | 1 | Generator | Generate deterministic commerce data | Generator |
-| 2 | Streaming | Stream commerce events | Generator, Kafka |
-| 3 | Ingestion | Persist raw events | Ingestor, MinIO |
+| 2 | Streaming | Stream commerce events | Generator, Kafka, InfraGate |
+| 3 | Ingestion | Persist raw events | Ingestor, MinIO, InfraGate |
 | 4 | ETL | Clean and transform data | Analyzer, Spark, Iceberg |
 | 5 | Analytics | Query structured data | Analyzer, Trino |
 | 6 | API | Expose public data APIs | Presenter |
@@ -200,7 +200,7 @@ Subsequent milestones extend the existing E2E coverage as additional system capa
 | 6 | `commerce-etlav-presenter` | Gateway | Provide the public backend API |
 | 7 | `commerce-etlav-website` | Visualization | Provide the user-facing web application |
 | 8 | `commerce-etlav-tester` | Testing | Execute external black-box E2E scenarios |
-| 9 | `commerce-etlav-infra-gateway` | InfraGate | Provide Rest API to infrastructure for Tester |
+| 9 | `commerce-etlav-infra-gateway` | Infrastructure Gateway | Provide controlled infrastructure access, inspection, and maintenance APIs for automated E2E testing |
 
 Each CommerceETLAV application repository owns:
 
@@ -226,6 +226,15 @@ Each CommerceETLAV application repository owns:
 - REST API system tests.
 - Future Selenium UI tests.
 - Test validation and reporting.
+
+`commerce-etlav-infra-gateway` additionally owns:
+
+- REST APIs for controlled infrastructure access.
+- Kafka and MinIO inspection.
+- Infrastructure cleanup operations.
+- Preparation and indexing of infrastructure data for validation.
+- Paginated retrieval of infrastructure data.
+- Infrastructure-specific metadata and normalized event responses.
 
 Every milestone modifies at least:
 
