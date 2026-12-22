@@ -87,19 +87,19 @@ Users will be able to query structured analytics such as:
 
 - Revenue.
 - Orders.
-- Conversion rates.
+- Conversion rates (advanced version only).
 - Product performance.
 - Customer journeys.
-- Funnel behavior.
+- Funnel behavior (advanced version only).
 - Returns (advanced version only).
-- Geographic trends.
+- Sales trends over time.
 
 Example questions include:
 
 - What was today's revenue?
-- Which product has the highest conversion rate?
+- Which product has the highest conversion rate? (Advanced version only.)
 - Which products have rapidly increasing return rates? (Advanced version only.)
-- Which countries generate the most purchases?
+- Which products appear in the most orders?
 
 > **TODO:** Add API and SQL examples.
 
