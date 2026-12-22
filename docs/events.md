@@ -145,7 +145,11 @@ Trino / SQL Analytics
 
 ```
 
-This diagram is conceptual.
+This diagram represents the conceptual flow of data and analytical results, not the direction of API requests.
+
+Presenter retrieves structured analytical results from Trino and AI/ML results from Thinker.
+
+Website accesses both types of analytical results through the Presenter REST AP.
 
 Detailed service responsibilities and infrastructure are defined in the project architecture documentation.
 
