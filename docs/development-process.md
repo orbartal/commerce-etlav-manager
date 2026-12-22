@@ -76,6 +76,35 @@ The first implementation resets all system data before each test.
 
 A future version may introduce tenants.
 
+### First Runnable E2E Test
+
+The first runnable E2E test validates the event generation,
+streaming, ingestion, and raw data persistence pipeline.
+
+The test involves Generator, Kafka, Ingestor, MinIO,
+InfraGate, and Tester, integrated through Manager's
+Docker Compose environment.
+
+Tester executes the following high-level flow:
+
+1. Prepare a clean test environment through the documented APIs.
+2. Trigger Generator to publish deterministic commerce events.
+3. Wait for event processing and persistence.
+4. Validate Kafka and MinIO data through InfraGate.
+5. Validate Ingestor's processing results.
+6. Execute teardown and preserve data for investigation.
+7. Generate and persist the final test report.
+
+The first E2E test does not require structured ETL,
+analytical queries, AI/ML processing, Presenter, or Website.
+
+These capabilities and their corresponding E2E tests
+will be introduced incrementally in subsequent milestones.
+
+The detailed test execution flow and validation requirements
+are maintained in the commerce-etlav-tester repository.
+
+
 **Diagram 4.2 — Tenant Test Flow**
 
 ```text
