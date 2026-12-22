@@ -73,13 +73,15 @@ Authentication, authorization, user management, and advanced security policies w
 A production system could introduce security incrementally at several levels:
 
 1. **UI access** — control which functionality is presented to a user.
-2. **API access** — control which Gateway API operations a user may execute.
+2. **API access** — control which Presenter API operations a user may execute.
 3. **Data access** — control which entities and data a user may access through an allowed operation.
 4. **Contextual access** — make authorization depend on authentication method, time, previous actions, risk, or other context.
 
 UI restrictions alone are not a security boundary because a client can bypass the UI and access an API directly.
 
-A first security extension could implement authentication and API authorization in the public Gateway without redesigning the internal Big Data platform.
+A first security extension could implement authentication and API authorization in Presenter.
+
+This would not require redesigning the internal Big Data platform.
 
 UI-level permissions could later be added to the Website independently.
 
@@ -95,31 +97,39 @@ Example questions include:
 - Which products have the highest conversion rate?
 - Which countries generate the most orders?
 - Where do customers leave the purchase funnel?
-- Which products experienced an increase in returns?
+- Which products experienced an increase in returns? (Advanced version only.)
 
 ## 1.6 AI/ML Analysis
 
-Commerce data also contains free-text information such as customer reviews.
+Commerce events can contain free-text information in the optional `clientEventComment` field.
+
+Dedicated product reviews may be introduced in advanced versions.
 
 This allows AI/ML components to answer semantic questions that cannot be answered effectively using ordinary SQL aggregation alone.
 
 Example questions include:
 
-- What problems are customers reporting about a product?
-- Why are customers unhappy with a product?
-- What new complaint started appearing recently?
-- What are the main reasons customers return a product?
+- What product requirements are customers describing?
+- What concerns are customers expressing about a product?
+- What new customer concerns have appeared recently?
+- What are the main reasons customers return a product? (Advanced version only.)
 
 ## 1.7 Combined Analysis
 
 The strongest use cases combine structured Big Data analytics with semantic AI/ML analysis.
 
-For example:
+**MVP example:**
+
+> Which products have the highest sales volume, and what requirements are customers describing for those products?
+
+Traditional analytics can identify the products with the highest sales volume.
+
+AI/ML can analyze the related client event comments to identify customer requirements.
+
+**Advanced version example:**
 
 > Which products experienced a significant increase in returns, and what reasons are customers giving in their reviews?
 
 Traditional analytics can identify **what changed**.
 
 AI/ML can analyze free text to help explain **what customers are describing**.
-
-Together they provide richer business insight.
