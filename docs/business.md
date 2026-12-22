@@ -210,13 +210,11 @@ The Generator does not invent new Retail Client identifiers during event generat
 
 ### Client Discovery
 
-The Ingestor accepts events containing previously unknown `retailClientId` values.
+For the MVP, all generated Retail Client identifiers originate from Generator's predefined configuration.
 
-When necessary, it creates an analytics-side reference for the Retail Client.
+Ingestor preserves the original Retail Client identifiers when storing events in MinIO.
 
-This does not create an account in PBE's retail system.
-
-For the MVP, all generated client identifiers originate from the Generator's predefined configuration.
+Ingestor does not create or manage Retail Client entities.
 
 ### Advanced Version
 
@@ -428,11 +426,13 @@ These values are workload assumptions and targets, not measured performance guar
 
 ### Determinism
 
-The Generator should support reproducible event generation.
+Generator initializes predefined scenario events before publication.
 
-The same generation configuration and seed should produce the same logical events.
+Repeated publication of the same scenario preserves the original event identifiers, content, sequence, and timestamps.
 
 This enables repeatable integration and end-to-end testing.
+
+Transport and downstream processing metadata may differ between executions.
 
 ## 6.10 Related Documents
 
