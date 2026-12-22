@@ -124,6 +124,7 @@ Selenium should cover a smaller set of important user-facing scenarios.
 | Prometheus / Grafana | ⚪ Not Started |
 | Thinker | ⚪ Not Started |
 | Tester | 🟡 Planning |
+| InfraGate | 🟡 Planning |
 
 Status values:
 
@@ -166,6 +167,7 @@ Detailed milestone requirements and acceptance criteria will be maintained in `r
 | 6 | `commerce-etlav-presenter` | Gateway | Provide the public backend API |
 | 7 | `commerce-etlav-website` | Visualization | Provide the user-facing web application |
 | 8 | `commerce-etlav-tester` | Testing | Execute external black-box E2E scenarios |
+| 9 | `commerce-etlav-infra-gateway` | InfraGate | Provide Rest API to infrastructure for Tester |
 
 Each CommerceETLAV application repository owns:
 
