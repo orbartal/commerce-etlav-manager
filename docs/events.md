@@ -134,13 +134,15 @@ Trino / SQL Analytics
        |
        +--------------------+
        |                    |
-       v                    v
-   Presenter              Thinker
+       |                    v
+       |                 Thinker
        |                    |
-       +---------+----------+
-                 |
-                 v
-              Website
+       v                    |
+   Presenter <--------------+
+       |
+       v
+    Website
+
 ```
 
 This diagram is conceptual.
