@@ -154,13 +154,63 @@ Planned public API groups include:
 
 > **TODO:** Add API documentation, screenshots, and UI usage instructions after implementation.
 
+
 ## 3.9 Running Tests
 
-Tests run against an already running and healthy CommerceETLAV environment.
+Tests run against an already running and healthy
+CommerceETLAV environment.
 
-The initial testing strategy resets all system data before each scenario.
+Tester provides automated black-box E2E testing
+through the documented service APIs.
 
-**Diagram 3.1 — Test Flow**
+### First Runnable E2E Test
+
+The first runnable E2E test validates event generation,
+Kafka streaming, ingestion, and raw event persistence
+in MinIO.
+
+Tester uses InfraGate REST APIs to inspect and validate
+the events available in Kafka and MinIO.
+
+**First E2E Test Flow**
+
+```text
+Prepare Clean Test Environment
+      ↓
+Generate Deterministic Events
+      ↓
+Wait for Event Processing
+      ↓
+Prepare Kafka and MinIO Inspection
+      ↓
+Validate Kafka Events
+      ↓
+Validate MinIO Events
+      ↓
+Validate Ingestor Processing Results
+      ↓
+Execute Test Teardown
+      ↓
+Generate Test Report
+      ↓
+PASS / FAIL
+```
+
+The first E2E test does not require structured ETL,
+analytical queries, AI/ML processing, Presenter,
+or Website.
+
+Detailed test execution, validation requirements,
+and API documentation are maintained in the
+[Tester repository](https://github.com/orbartal/commerce-etlav-tester).
+
+### Future E2E Tests
+
+As additional capabilities are introduced, E2E tests
+will extend their coverage to structured analytics,
+AI/ML processing, public APIs, and Website functionality.
+
+**Diagram 3.1 — Future Test Flow**
 
 ```text
 Reset System
@@ -182,7 +232,9 @@ PASS / FAIL
 
 The project will eventually support two E2E testing methods:
 
-1. REST API testing using a Java or Python black-box tester.
+1. REST API testing using Tester.
 2. Website testing using Selenium.
 
-Future versions may introduce tenants so each test can operate in an isolated data world without resetting the complete system.
+Future versions may introduce tenant-based test isolation
+so each test can operate in an isolated data world without
+resetting the complete system.
