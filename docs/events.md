@@ -371,9 +371,9 @@ Example `ORDER_ITEM_ADDED` event:
 ```json
 {
   "schemaVersion": 1,
-  "eventId": "EVT-000003",
+  "eventId": "a7f00000-0000-4000-8000-000000000003",
   "tenantId": "PBE",
-  "datasetId": "PBE-ONLINE-01",
+  "datasetId": "550e8400-e29b-41d4-a716-446655440000",
   "eventSequence": 3,
   "eventType": "ORDER_ITEM_ADDED",
   "retailClientId": "CLIENT-001",
