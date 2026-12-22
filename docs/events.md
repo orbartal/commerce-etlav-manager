@@ -134,16 +134,22 @@ Trino / SQL Analytics
        |
        +--------------------+
        |                    |
-       v                    v
-   Presenter              Thinker
+       |                    v
+       |                 Thinker
        |                    |
-       +---------+----------+
-                 |
-                 v
-              Website
+       v                    |
+   Presenter <--------------+
+       |
+       v
+    Website
+
 ```
 
-This diagram is conceptual.
+This diagram represents the conceptual flow of data and analytical results, not the direction of API requests.
+
+Presenter retrieves structured analytical results from Trino and AI/ML results from Thinker.
+
+Website accesses both types of analytical results through the Presenter REST AP.
 
 Detailed service responsibilities and infrastructure are defined in the project architecture documentation.
 
@@ -176,13 +182,15 @@ Advanced versions may support multiple retailers.
 
 ### Dataset Identity
 
-`datasetId` identifies one logical ordered stream of events.
+`datasetId` is an immutable UUID identifying one logical ordered stream of events.
+
+Each predefined Generator scenario has one fixed dataset UUID.
 
 A retailer may have multiple datasets.
 
 Each dataset has exactly one logical sequence owner.
 
-A dataset is not necessarily a generation batch, session, order, or Kafka partition.
+A dataset is not necessarily a session, order, or Kafka partition.
 
 ### Event Sequence
 
@@ -201,11 +209,11 @@ Example:
 
 | tenantId | datasetId | eventSequence | eventType |
 |---|---|---:|---|
-| PBE | PBE-ONLINE-01 | 1 | SESSION_START |
-| PBE | PBE-ONLINE-01 | 2 | ORDER_CREATED |
-| PBE | PBE-ONLINE-02 | 1 | SESSION_START |
-| PBE | PBE-ONLINE-01 | 3 | ORDER_ITEM_ADDED |
-| PBE | PBE-ONLINE-02 | 2 | ORDER_CREATED |
+| PBE | 550e8400-e29b-41d4-a716-446655440001 | 1 | SESSION_START |
+| PBE | 550e8400-e29b-41d4-a716-446655440001 | 2 | ORDER_CREATED |
+| PBE | 550e8400-e29b-41d4-a716-446655440002 | 1 | SESSION_START |
+| PBE | 550e8400-e29b-41d4-a716-446655440001 | 3 | ORDER_ITEM_ADDED |
+| PBE | 550e8400-e29b-41d4-a716-446655440002 | 2 | ORDER_CREATED |
 
 ### Ordering Guarantee
 
@@ -220,13 +228,27 @@ Kafka ordering is discussed in [Section 7.10](#710-kafka-integration).
 
 ### Deterministic Identity
 
-The same generation seed and configuration should produce identical logical events.
+Each predefined Generator scenario has:
 
-This includes stable event identifiers and event sequences.
+- An immutable scenario UUID.
+- An immutable dataset UUID.
+- A predefined and ordered sequence of events.
 
-A separate `generationRunId` may identify an execution without changing logical event identity.
+Scenario-specific Python scripts initialize the original events in PostgreSQL.
 
-The exact identifier-generation algorithm will be defined before implementation.
+Each event has an immutable event UUID and event sequence number.
+
+Repeated publication of the same scenario preserves:
+
+- Event identifiers.
+- Event sequences.
+- Business fields.
+- Original event timestamps.
+- Client event comments.
+
+Kafka transport metadata and downstream processing metadata may differ between executions.
+
+The identifier-generation algorithm is defined by Generator.
 
 ## 7.4 Event Lifecycle and Timestamps
 
@@ -235,15 +257,15 @@ The exact identifier-generation algorithm will be defined before implementation.
 An event passes through multiple stages.
 
 | Step | Stage | System | Timestamp / Metadata |
-|---:|---|---|---|
-| 1 | Business action occurs | Retailer | `occurredAt` |
-| 2 | Business event is recorded | Retailer | `recordedAt` |
-| 3 | Event receives stream position | Retail producer | `eventSequence` |
-| 4 | Event is published | Retail producer / Gateway | `publishedAt` |
-| 5 | Event enters CommerceETLAV | Gateway | `receivedAt` |
+| ---: | --- | --- | --- |
+| 1 | Business action occurs | Generator (simulated) | occurredAt |
+| 2 | Business event is recorded | Generator (simulated) | recordedAt |
+| 3 | Event receives stream position | Generator | eventSequence |
+| 4 | Event publication | Generator (simulated) | publishedAt |
+| 5 | Gateway receives event | Generator (simulated) | receivedAt |
 | 6 | Event is appended to Kafka | Kafka | Topic, partition, offset |
-| 7 | Event is processed by Ingestor | Ingestor | `ingestedAt` |
-| 8 | Raw event is persisted | MinIO | `storedAt` |
+| 7 | Event is received for processing | Ingestor | ingestedAt |
+| 8 | MinIO write is initiated | Ingestor | storedAt |
 
 **Note:** In production, each timestep represents a distinct real-world step. \
 For the MVP, Generator simulates all five pre-Kafka stages: \
@@ -253,13 +275,13 @@ Generator also assigns the actual event sequence and publishes the resulting eve
 ### Timestamp Definitions
 
 | Field | Meaning | Owner |
-|---|---|---|
-| `occurredAt` | When the business action occurred | Retailer |
-| `recordedAt` | When the retailer recorded the action | Retailer |
-| `publishedAt` | When the event was published | Producer / Gateway |
-| `receivedAt` | When CommerceETLAV received the event | Gateway |
-| `ingestedAt` | When Ingestor processed the event | Ingestor |
-| `storedAt` | When raw event persistence completed | Storage pipeline |
+| --- | --- | --- |
+| occurredAt | When the simulated business action occurred | Generator |
+| recordedAt | When the simulated retailer recorded the action | Generator |
+| publishedAt | Simulated event publication time | Generator |
+| receivedAt | Simulated gateway receipt time | Generator |
+| ingestedAt | When Ingestor received the event for processing | Ingestor |
+| storedAt | Immediately before initiating the MinIO write | Ingestor |
 
 All timestamps use ISO 8601 UTC.
 
@@ -271,13 +293,29 @@ Example:
 
 ### Timestamp Ownership
 
-Not every timestamp must be included in the original incoming event.
+Generator initializes the original event timestamps:
 
-Processing timestamps may be added by the relevant CommerceETLAV service.
+- `occurredAt`
+- `recordedAt`
+- `publishedAt`
+- `receivedAt`
 
-For the MVP, Generator simulates the retailer and gateway stages.
+These timestamps simulate the original commerce event lifecycle.
 
-The exact timestamp ownership and persistence format will be finalized before implementation.
+They remain unchanged across repeated publications of the same scenario.
+
+Ingestor adds two technical timestamps:
+
+- `ingestedAt`
+- `storedAt`
+
+These timestamps describe actual downstream processing.
+
+Ingestor stores them separately from the original event inside the storage envelope.
+
+`storedAt` does not represent the time MinIO confirms successful persistence.
+
+All timestamps use ISO 8601 UTC.
 
 ### Event Time vs Processing Time
 
@@ -300,13 +338,13 @@ Fields that do not apply to a specific event type may be `null` or omitted, acco
 ### Identity Fields
 
 | Field | JSON Type | MVP Required | Description |
-|---|---|---|---|
-| `schemaVersion` | Integer | Yes | Event schema version |
-| `eventId` | String | Yes | Unique logical event identifier |
-| `tenantId` | String | Yes | Retailer tenant identifier |
-| `datasetId` | String | Yes | Ordered dataset identifier |
-| `eventSequence` | Integer | Yes | Event position within dataset |
-| `eventType` | String | Yes | Business event type |
+| --- | --- | --- | --- |
+| schemaVersion | Integer | Yes | Event schema version |
+| eventId | String (UUID) | Yes | Globally unique logical event identifier |
+| tenantId | String | Yes | Retailer tenant identifier |
+| datasetId | String (UUID) | Yes | Unique ordered dataset identifier |
+| eventSequence | Integer | Yes | Event position within dataset |
+| eventType | String | Yes | Business event type |
 
 ### Business Fields
 
@@ -328,13 +366,11 @@ Fields that do not apply to a specific event type may be `null` or omitted, acco
 ### Timestamp Fields
 
 | Field | JSON Type | MVP Required | Description |
-|---|---|---|---|
-| `occurredAt` | String | Yes | Business action timestamp |
-| `recordedAt` | String | Yes | Retailer recording timestamp |
-| `publishedAt` | String | Yes | Publication timestamp |
-| `receivedAt` | String | Yes | Gateway receipt timestamp |
-| `ingestedAt` | String | No | Ingestor processing timestamp |
-| `storedAt` | String | No | Raw persistence timestamp |
+| --- | --- | --- | --- |
+| occurredAt | String | Yes | Simulated business action timestamp |
+| recordedAt | String | Yes | Simulated retailer recording timestamp |
+| publishedAt | String | Yes | Simulated publication timestamp |
+| receivedAt | String | Yes | Simulated gateway receipt timestamp |
 
 ### Currency
 
@@ -371,9 +407,9 @@ Example `ORDER_ITEM_ADDED` event:
 ```json
 {
   "schemaVersion": 1,
-  "eventId": "EVT-000003",
+  "eventId": "a7f00000-0000-4000-8000-000000000003",
   "tenantId": "PBE",
-  "datasetId": "PBE-ONLINE-01",
+  "datasetId": "550e8400-e29b-41d4-a716-446655440000",
   "eventSequence": 3,
   "eventType": "ORDER_ITEM_ADDED",
   "retailClientId": "CLIENT-001",
@@ -392,9 +428,24 @@ Example `ORDER_ITEM_ADDED` event:
 }
 ```
 
-This example is illustrative.
+This example is illustrative. It follows the MVP event schema and timestamp ownership rules.
 
-The final field requirements and timestamp ownership will be defined in subsequent revisions.
+### Ingestor Storage Envelope
+
+Kafka contains the complete original Generator event as a JSON object.
+
+MinIO stores a JSON envelope containing the original event and additional ingestion metadata.
+
+| Field | Description |
+| --- | --- |
+| event | Complete and unchanged original Generator event |
+| metadata.ingestedAt | Timestamp when Ingestor received the event for processing |
+| metadata.storedAt | Timestamp immediately before initiating the MinIO write |
+
+Ingestor must preserve all original Generator event fields and values.
+
+The storage envelope is defined in detail in the Ingestor repository.
+
 
 ## 7.6 Event Types
 
@@ -568,23 +619,21 @@ Generator produces synthetic commerce events using:
 
 ### Generation Configuration
 
-Proposed configuration parameters:
+Each Generator scenario is defined by a scenario JSON file and a dedicated Python generation script.
 
-| Parameter | Description |
-|---|---|
-| `seed` | Deterministic random seed |
-| `eventCount` | Target number of generated events |
-| `datasetCount` | Number of logical ordered datasets |
-| `eventRate` | Target generation rate |
-| `startTime` | Starting business timestamp |
-| `clientCount` | Number of configured clients to use |
-| `productCount` | Number of configured products to use |
+Each scenario contains one fixed dataset UUID and a predefined sequence of events.
 
-Exact configuration APIs and constraints will be defined during Generator implementation.
+Scenario events are initialized before publication and remain immutable in the MVP.
+
+The REST API does not support creating, modifying, deleting, or regenerating scenarios.
+
+The event publication rate is configurable independently of event initialization.
+
+See the Generator repository for detailed configuration, initialization, and publication requirements.
 
 ### Determinism
 
-Identical generation inputs should produce identical logical events.
+Repeated publication of the same scenario produces identical original events.
 
 This includes:
 
@@ -592,8 +641,10 @@ This includes:
 - Event types.
 - Business relationships.
 - Event sequences.
-- Event timestamps.
+- Original event timestamps.
 - Client event comments.
+
+Transport and downstream processing metadata are excluded from this guarantee.
 
 ### MVP Assumptions
 
@@ -636,9 +687,39 @@ Generator assigns `eventSequence`.
 
 Kafka does not create or validate this field.
 
-The MVP assumes events are published in sequence order.
+The MVP assumes that Generator publishes original events in sequence order.
 
-Advanced versions may detect and handle duplicates, gaps, and out-of-order arrivals.
+Duplicate deliveries may occur during downstream processing.
+
+Advanced versions may introduce gap detection, event reordering, and stronger delivery guarantees.
+
+### Duplicate Event Delivery
+
+Generator produces unique logical events.
+
+Kafka may contain multiple records with the same `eventId`.
+
+Repeated Kafka records with the same event identifier are assumed to contain identical original event payloads.
+
+Ingestor detects duplicate deliveries using an in-memory event registry.
+
+Duplicate detection is limited to the current Ingestor process lifetime.
+
+MinIO stores each event using a deterministic object key:
+
+`{datasetId}/{eventId}.json`
+
+Repeated successful writes overwrite the existing object.
+
+InfraGate preserves duplicate Kafka records in its event summary and detail responses.
+
+Tester validates:
+
+- Expected logical event identifiers.
+- Original event payloads.
+- Expected Kafka duplicate counts.
+- MinIO object uniqueness.
+- Ingestor processing results.
 
 ### Kafka Metadata
 
@@ -686,7 +767,12 @@ Examples:
 
 ### Raw and Processed Data
 
-Raw events preserve the incoming business data.
+Raw events preserve the original Generator event data.
+
+- Kafka contains the original Generator event.
+- MinIO contains the Ingestor storage envelope.
+- InfraGate exposes the original event through the `payload` field for both Kafka and MinIO.
+- Tester compares original event payloads independently of infrastructure and processing metadata.
 
 Processed analytical datasets may:
 
@@ -714,7 +800,10 @@ The MVP assumes:
 | Business Events | Seven supported types |
 | Business Flow | Successful, sequential lifecycle |
 | Event Validity | All generated events are valid |
-| Event Uniqueness | No duplicate events |
+| Logical Event Uniqueness | Generator produces unique logical events |
+| Duplicate Delivery | Kafka may deliver the same logical event multiple times |
+| Duplicate Detection | In-memory detection by Ingestor |
+| Duplicate Persistence | Repeated writes overwrite the existing MinIO object |
 | Required Fields | No missing required values |
 | Producer Ordering | Correct sequence within each dataset |
 | Business Failures | None |
@@ -741,8 +830,8 @@ Advanced versions may introduce capabilities when they demonstrate meaningful te
 | Currency | USD | Multiple currencies and conversion |
 | Event Schema | One common JSON schema | Schema evolution and compatibility |
 | Event Ordering | Producer-controlled sequences | Gap detection, recovery, reordering |
-| Event Delivery | Valid, unique events assumed | Duplicate detection and deduplication |
 | Data Quality | Valid data assumed | Validation, quarantine, dead-letter handling |
+| Event Delivery | In-memory duplicate detection and deterministic object overwrites | Persistent deduplication and stronger delivery guarantees |
 | Event Time | Sequential generated data | Late-arriving and out-of-order events |
 | Sessions | One active session per client | Concurrent sessions |
 | Orders | One per session | Multiple orders and complex workflows |

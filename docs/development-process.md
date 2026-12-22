@@ -76,6 +76,35 @@ The first implementation resets all system data before each test.
 
 A future version may introduce tenants.
 
+### First Runnable E2E Test
+
+The first runnable E2E test validates the event generation,
+streaming, ingestion, and raw data persistence pipeline.
+
+The test involves Generator, Kafka, Ingestor, MinIO,
+InfraGate, and Tester, integrated through Manager's
+Docker Compose environment.
+
+Tester executes the following high-level flow:
+
+1. Prepare a clean test environment through the documented APIs.
+2. Trigger Generator to publish deterministic commerce events.
+3. Wait for event processing and persistence.
+4. Validate Kafka and MinIO data through InfraGate.
+5. Validate Ingestor's processing results.
+6. Execute teardown and preserve data for investigation.
+7. Generate and persist the final test report.
+
+The first E2E test does not require structured ETL,
+analytical queries, AI/ML processing, Presenter, or Website.
+
+These capabilities and their corresponding E2E tests
+will be introduced incrementally in subsequent milestones.
+
+The detailed test execution flow and validation requirements
+are maintained in the commerce-etlav-tester repository.
+
+
 **Diagram 4.2 — Tenant Test Flow**
 
 ```text
@@ -124,6 +153,7 @@ Selenium should cover a smaller set of important user-facing scenarios.
 | Prometheus / Grafana | ⚪ Not Started |
 | Thinker | ⚪ Not Started |
 | Tester | 🟡 Planning |
+| InfraGate | 🟡 Planning |
 
 Status values:
 
@@ -138,8 +168,8 @@ Status values:
 | # | Milestone | Result | Affected Components |
 |---:|---|---|---|
 | 1 | Generator | Generate deterministic commerce data | Generator |
-| 2 | Streaming | Stream commerce events | Generator, Kafka |
-| 3 | Ingestion | Persist raw events | Ingestor, MinIO |
+| 2 | Streaming | Stream commerce events | Generator, Kafka, InfraGate |
+| 3 | Ingestion | Persist raw events | Ingestor, MinIO, InfraGate |
 | 4 | ETL | Clean and transform data | Analyzer, Spark, Iceberg |
 | 5 | Analytics | Query structured data | Analyzer, Trino |
 | 6 | API | Expose public data APIs | Presenter |
@@ -151,6 +181,10 @@ Status values:
 > **Note:** `commerce-etlav-manager` and `commerce-etlav-tester` are omitted from the affected-components column because every milestone updates both repositories.
 
 Detailed milestone requirements and acceptance criteria will be maintained in `roadmap.md`.
+
+The first complete event-only E2E pipeline is delivered after the Ingestion milestone, including InfraGate integration and automated validation by Tester.
+
+Subsequent milestones extend the existing E2E coverage as additional system capabilities are introduced.
 
 ## 4.7 Repository Responsibilities
 
@@ -166,6 +200,7 @@ Detailed milestone requirements and acceptance criteria will be maintained in `r
 | 6 | `commerce-etlav-presenter` | Gateway | Provide the public backend API |
 | 7 | `commerce-etlav-website` | Visualization | Provide the user-facing web application |
 | 8 | `commerce-etlav-tester` | Testing | Execute external black-box E2E scenarios |
+| 9 | `commerce-etlav-infra-gateway` | Infrastructure Gateway | Provide controlled infrastructure access, inspection, and maintenance APIs for automated E2E testing |
 
 Each CommerceETLAV application repository owns:
 
@@ -191,6 +226,15 @@ Each CommerceETLAV application repository owns:
 - REST API system tests.
 - Future Selenium UI tests.
 - Test validation and reporting.
+
+`commerce-etlav-infra-gateway` additionally owns:
+
+- REST APIs for controlled infrastructure access.
+- Kafka and MinIO inspection.
+- Infrastructure cleanup operations.
+- Preparation and indexing of infrastructure data for validation.
+- Paginated retrieval of infrastructure data.
+- Infrastructure-specific metadata and normalized event responses.
 
 Every milestone modifies at least:
 

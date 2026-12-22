@@ -186,6 +186,7 @@ The Tester remains outside the system boundary and validates the system as an ex
 | 6 | `commerce-etlav-presenter` | Gateway | Provides the public backend API and application gateway |
 | 7 | `commerce-etlav-website` | Visualization | Provides the user-facing web application |
 | 8 | `commerce-etlav-tester` | Testing | Performs external black-box E2E testing |
+| 9 | `commerce-etlav-infra-gateway` | InfraGate | Provide Rest API to infrastructure for Tester |
 
 Note 1: commerce-etlav-manager isn't a docker or application running in production.
 Instead, it contains the docker-compose and every other resource and config that enable to run the entire project locally.
@@ -211,7 +212,18 @@ Note 2: Each application repository owns its application source code and Dockerf
 
 Infrastructure configuration and required infrastructure Dockerfiles are owned by `commerce-etlav-manager`.
 
-Note: Two additional Docker containers only initialize data/configuration and then exit. 
+The following services use PostgreSQL:
+- Generator: Predefined scenarios and original commerce events.
+- Tester: Test scenarios, execution tasks, and reports.
+- InfraGate: Infrastructure preparation tasks and event indexes.
+- Airflow: Workflow configuration and execution metadata.
+- Superset: Dashboard configuration and application metadata.
+
+Each service owns its logical database or schema.
+
+The number of physical PostgreSQL instances and their deployment configuration will be finalized during implementation.
+
+Two additional Docker containers only initialize data/configuration and then exit. 
 This is their sole purpose; unlike the other containers, they do not continue running in production. 
 They do not appear in either of the two tables, but they do appear in the Docker and Roles table.
 
@@ -293,9 +305,10 @@ The exact ports will be finalized during implementation.
 | 12 | Airflow | Orchestrate | Infrastructure — Apache Airflow | HTTP / `localhost:<port>` | Coordinates data workflows |
 | 13 | Prometheus | Metrics | Infrastructure — Prometheus | HTTP / `localhost:<port>` | Collects operational metrics |
 | 14 | Grafana | Monitor | Infrastructure — Grafana | HTTP / `localhost:<port>` | Displays operational dashboards |
-| 15 | Tester | Test | External test application | CLI / optional HTTP | Executes black-box E2E scenarios |
+| 15 | Tester | Test | External test application | HTTP | Executes black-box E2E scenarios |
 | 16 | Iceberg Catalog | Catalog | Infrastructure — Iceberg REST Catalog | HTTP / `localhost:<port>` | Manages Iceberg table metadata |
-| 17 | PostgreSQL | Metadata | Infrastructure — PostgreSQL | PostgreSQL / `localhost:<port>` | Stores Airflow and Superset metadata |
+| 17 | PostgreSQL | Metadata | Infrastructure — PostgreSQL | PostgreSQL / `localhost:<port>` | DB for Tester, InfraGate, Airflow and Superset |
+| 18 | InfraGate | Test | Infrastructure adapter for Tester | `localhost:<port>` | Provide Rest API to Infrastructure |
 
 
 ## 2.9 Security Boundary
@@ -330,13 +343,11 @@ The data model represents understandable commerce concepts such as:
 - Customers.
 - Products.
 - Sessions.
-- Searches.
-- Product views.
 - Shopping carts.
 - Orders.
 - Purchases.
-- Returns.
-- Reviews.
+
+Future scope: Product views, Searches, Returns and Reviews.
 
 Events contain mostly structured fields and at least one optional free-text field.
 
@@ -344,16 +355,25 @@ Example:
 
 ```json
 {
-  "eventId": "e-10042",
-  "timestamp": "2026-09-20T18:42:10Z",
-  "customerId": "c-104",
-  "productId": "p-42",
-  "sessionId": "s-992",
-  "eventType": "PRODUCT_REVIEW",
-  "country": "CA",
-  "price": 129.99,
-  "rating": 2,
-  "text": "Battery stopped charging after one week."
+  "schemaVersion": 1,
+  "eventId": "a7f00000-0000-4000-8000-000000000042",
+  "tenantId": "PBE",
+  "datasetId": "550e8400-e29b-41d4-a716-446655440042",
+  "eventSequence": 3,
+  "eventType": "ORDER_ITEM_ADDED",
+  "retailClientId": "CLIENT-001",
+  "sessionId": "SESSION-001",
+  "orderId": "ORDER-001",
+  "productId": "PRODUCT-042",
+  "quantity": 2,
+  "unitPrice": 129.99,
+  "currency": "USD",
+  "channel": "ONLINE",
+  "clientEventComment": "I need a reliable battery for my next trip.",
+  "occurredAt": "2026-09-20T18:42:10.000Z",
+  "recordedAt": "2026-09-20T18:42:10.000Z",
+  "publishedAt": "2026-09-20T18:42:10.000Z",
+  "receivedAt": "2026-09-20T18:42:10.100Z"
 }
 ```
 
@@ -366,15 +386,20 @@ Free-text fields support semantic AI/ML analysis.
 
 CommerceETLAV uses Docker Compose to run the complete platform locally.
 
-The proposed final architecture contains **19 Docker containers**:
-
-- **7 application containers** — CommerceETLAV microservices, Website, and Tester.
-- **12 infrastructure containers** — third-party services, metadata storage, and initialization utilities.
+The proposed final architecture contains **20 Docker containers**:
+- **6 application containers** — Generator, Ingestor, Analyzer, Thinker, Presenter, and Website.
+- **10 infrastructure containers** — third-party infrastructure services.
+- **2 test containers** — Tester and InfraGate.
+- **2 initialization containers** — airflow-init and minio-init.
 
 In production:
 - 16 containers run continuously. 6 dockers I created and 10 are third party.
 - 2 containers run only during initialization: airflow-init and minio-init.
-- 1 container runs only during testing. It is the end-to-end tester I created.
+- 2 containers runs only in tests environment. It is the end-to-end tester I created.
+
+Test environment:
+- Tester and InfraGate run continuously as REST services.
+- Individual E2E test tasks execute on demand.
 
 The architecture is designed for a single-machine, non-production demonstration.
 
@@ -410,9 +435,13 @@ The goals are:
 | 14 | `superset` | Apache Superset | Provide BI dashboards and SQL visualization |
 | 15 | `prometheus` | Prometheus | Collect and store application and infrastructure metrics |
 | 16 | `grafana` | Grafana | Provide operational monitoring dashboards |
-| 17 | `postgres` | PostgreSQL | Store metadata for Airflow and Superset |
+| 17 | `postgres` | PostgreSQL | DB for Tester, InfraGate, Airflow and Superset |
 | 18 | `airflow-init` | Airflow Initialization | Initialize and migrate the Airflow metadata database |
 | 19 | `minio-init` | MinIO Client | Initialize buckets and storage configuration |
+| 20 | `infra-gate` | Java | Provide Rest API of infra services to tester |
+
+Tester and InfraGate each have an internal SQL database embedded within their respective microservices. 
+These databases are not shown in the table.
 
 **Container Notes**
 
@@ -426,7 +455,7 @@ The goals are:
 
 3. **Tester Container**
    - `tester` is an external black-box testing application.
-   - It runs on demand and exits when testing is complete.
+   - Tester runs continuously as a REST service and executes individual E2E test tasks on demand.
    - It validates the platform through documented public APIs and the Website.
 
 4. **Initialization Containers**
@@ -457,7 +486,7 @@ The goals are:
    - Additional exporters or supporting services may be introduced if required.
 
 10. **Container Count**
-    - The 19-container architecture is a proposed final topology.
+    - The 20-container architecture is a proposed final topology.
     - The actual count may change as implementation decisions are finalized.
 
 ### Docker Communications
@@ -506,9 +535,10 @@ Only services that require access from a browser, developer machine, or external
 | 22 | Grafana | Prometheus | HTTP API | Query operational metrics |
 | 23 | Tester | Presenter | REST / HTTP | Execute public API E2E tests |
 | 24 | Tester | Generator | REST / HTTP | Test Generator before Presenter is implemented |
-| 25 | Tester | Website | HTTP / WebDriver | Execute browser-based E2E tests |
-| 26 | `airflow-init` | PostgreSQL | PostgreSQL TCP | Initialize the Airflow metadata database |
-| 27 | `minio-init` | MinIO | S3 API / HTTP | Create required storage buckets |
+| 25 | Tester | InfraGate | REST / HTTP | Read data from infrastructure services |
+| 26 | Tester | Website | HTTP / WebDriver | Execute browser-based E2E tests |
+| 27 | `airflow-init` | PostgreSQL | PostgreSQL TCP | Initialize the Airflow metadata database |
+| 28 | `minio-init` | MinIO | S3 API / HTTP | Create required storage buckets |
 
 **Communication Notes**
 
@@ -595,7 +625,7 @@ flowchart TB
 
     %% ==========================================
     %% COMMERCE ETLAV - DOCKER ARCHITECTURE
-    %% 19 containers
+    %% 20 containers
     %% ==========================================
 
     subgraph SYSTEM["CommerceETLAV - Docker Compose"]
@@ -651,6 +681,7 @@ flowchart TB
 
     subgraph TESTING["External Testing - On Demand"]
         tester["tester"]
+        infra_gate["infra_gate"]
     end
 
     %% ==========================================
@@ -736,7 +767,7 @@ flowchart TB
 
     class generator,ingestor,analyzer,thinker,presenter,website application
     class kafka,minio,spark,catalog,trino,airflow,superset,prometheus,grafana,postgres infrastructure
-    class tester testing
+    class tester,infra_gate testing
     class airflow_init,minio_init initialization
 ```
 
@@ -746,7 +777,7 @@ flowchart TB
 |---|---|---|---|
 | 🔵 Blue | Application | 6 | continuously running containers |
 | ⚪ Gray | Infrastructure | 10 | continuously running containers |
-| 🟠 Orange  | Tester | 1 |  on-demand container |
+| 🟠 Orange  | Tester | 2 |  continuously running containers |
 | 🟢 Green | Initialization | 2 | one-time containers |
 
 Architecture Notes
@@ -758,6 +789,15 @@ Architecture Notes
 - The Analyzer-to-Spark connection represents the proposed architecture.
 - Prometheus connections show representative metrics targets, not every possible target.
 
+The architecture defines 20 primary Docker Compose services: 
+- 2 test services: Tester, InfraGate
+- 6 application services: Generator, Ingestor, Analyzer, Thinker, Presenter, Website 
+- 10 infrastructure services: Kafka, MinIO, Trino, Grafana, Prometheus, Superset, Spark, Iceberg, Airflow, PostgreSQL 
+- initialization services: airflow-init, minio-init
+
+Tester and InfraGate additionally require dedicated PostgreSQL instances that are not in the digaram. 
+Their database deployment is documented separately and is not included in this primary service inventory.
+
 
 ## 2.13 Docker Communication by Trigger
 
@@ -768,7 +808,7 @@ flowchart TB
 
     %% ==========================================
     %% COMMERCE ETLAV - DOCKER COMMUNICATION
-    %% 19 containers, colored by trigger
+    %% 20 containers, colored by trigger
     %% ==========================================
 
     subgraph SYSTEM["CommerceETLAV - Docker Compose"]
@@ -823,6 +863,7 @@ flowchart TB
 
     subgraph TESTING["External Testing - On Demand"]
         tester["tester"]
+        infra_gate["infra gate"]
     end
 
     %% ==========================================
@@ -901,7 +942,7 @@ flowchart TB
     class presenter,website,superset container
     class airflow,postgres container
     class prometheus,grafana container
-    class airflow_init,minio_init,tester container
+    class airflow_init,minio_init,tester,infra_gate container
 
     %% ==========================================
     %% EDGE COLORS - COMMUNICATION TRIGGERS
@@ -935,7 +976,7 @@ flowchart TB
 
 
 #### Diagram Notes
-There are 32 communication links between the 19 Docker containers.
+There are 32 communication links between the 20 Docker containers.
 The colors represent the proposed primary trigger for each connection.
 One architectural detail is worth noting: Analyzer → Spark can also be initiated by a user request.
 Similarly, Spark → MinIO can occur during either scheduled or user-triggered processing.
@@ -951,7 +992,7 @@ If your GitHub renderer does not support them, we can use linkStyle with numbere
 
 ### Diagram 2.7 — Docker Communication by Protocol
 
-This diagram shows communication between the 19 Docker containers.
+This diagram shows communication between the 20 Docker containers.
 
 - All containers use the same neutral color.
 - Communication lines are colored by network protocol.
@@ -963,7 +1004,7 @@ flowchart TB
 
     %% ==========================================
     %% COMMERCE ETLAV - DOCKER COMMUNICATION
-    %% 19 containers, 32 communication links
+    %% 20 containers, 32 communication links
     %% ==========================================
 
     subgraph SYSTEM["CommerceETLAV - Docker Compose"]
@@ -1018,6 +1059,7 @@ flowchart TB
 
     subgraph TESTING["External Testing - On Demand"]
         tester["tester"]
+        infra_gate["infra_gate"]
     end
 
     %% ==========================================
@@ -1092,7 +1134,7 @@ flowchart TB
     class presenter,website,superset container
     class airflow,postgres container
     class prometheus,grafana container
-    class airflow_init,minio_init,tester container
+    class airflow_init,minio_init,tester,infra_gate container
 
     %% ==========================================
     %% PROTOCOL EDGE COLORS
@@ -1149,8 +1191,16 @@ flowchart TB
 
 ### Diagram 2.8 — Microservices Architecture
 
-The diagram shows all 19 Docker containers as squares \
+The diagram shows all 20 Docker containers as squares \
 application services, infrastructure services, and initialization containers.
+
+Tester and InfraGate each have an internal SQL database embedded within their respective microservices. 
+These databases are not shown in the diagram.
+
+Tester runs as a REST service and executes E2E test tasks on demand. 
+Its PostgreSQL database persists scenarios, tasks, and reports.
+A test can be triggered through the Tester REST API or via a Maven command-line command.
+Each test execution runs on demand, while the Tester service runs continuously.
 
 Communication between containers is represented by lines and arrows.
 
@@ -1164,6 +1214,7 @@ flowchart TB
     subgraph TESTING["External Testing (On Demand)"]
         direction LR
         tester["tester<br/>Internal"]
+        infra_gate["infra gate<br/>Internal"]
     end
 
     %% ==========================================
@@ -1306,7 +1357,7 @@ flowchart TB
     classDef internal fill:#e0f7e8,stroke:#777,color:#111
     classDef external fill:#dcecff,stroke:#777,color:#111
 
-    class generator,ingestor,analyzer,thinker,presenter,website,tester internal
+    class generator,ingestor,analyzer,thinker,presenter,website,tester,infra_gate internal
 
     class kafka,minio,spark,iceberg,trino,superset,airflow,postgres,prometheus,grafana,airflow_init,minio_init external
 
