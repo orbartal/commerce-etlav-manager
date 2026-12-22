@@ -216,6 +216,17 @@ A few microservices use SQL DB, and each has its own dedicated PostgreSQL instan
 Thus, there are several independent PostgreSQL instances, one for each microservice that use SQL DB. \
 Microservices that use PostgreSQL: Tester, Generator, InfraGate, Airflow and Superset (the last two share SQL instance).
 
+The following services use PostgreSQL:
+- Generator: Predefined scenarios and original commerce events.
+- Tester: Test scenarios, execution tasks, and reports.
+- InfraGate: Infrastructure preparation tasks and event indexes.
+- Airflow: Workflow configuration and execution metadata.
+- Superset: Dashboard configuration and application metadata.
+
+Each service owns its logical database or schema.
+
+The number of physical PostgreSQL instances and their deployment configuration will be finalized during implementation.
+
 Two additional Docker containers only initialize data/configuration and then exit. 
 This is their sole purpose; unlike the other containers, they do not continue running in production. 
 They do not appear in either of the two tables, but they do appear in the Docker and Roles table.
