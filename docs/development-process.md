@@ -182,6 +182,10 @@ Status values:
 
 Detailed milestone requirements and acceptance criteria will be maintained in `roadmap.md`.
 
+The first complete event-only E2E pipeline is delivered after the Ingestion milestone, including InfraGate integration and automated validation by Tester.
+
+Subsequent milestones extend the existing E2E coverage as additional system capabilities are introduced.
+
 ## 4.7 Repository Responsibilities
 
 **Table 4.3 — Repository Responsibilities**
