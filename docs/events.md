@@ -826,6 +826,7 @@ Advanced versions may introduce capabilities when they demonstrate meaningful te
 | Currency | USD | Multiple currencies and conversion |
 | Event Schema | One common JSON schema | Schema evolution and compatibility |
 | Event Ordering | Producer-controlled sequences | Gap detection, recovery, reordering |
+| Data Quality | Valid data assumed | Validation, quarantine, dead-letter handling |
 | Event Delivery | In-memory duplicate detection and deterministic object overwrites | Persistent deduplication and stronger delivery guarantees |
 | Event Time | Sequential generated data | Late-arriving and out-of-order events |
 | Sessions | One active session per client | Concurrent sessions |
