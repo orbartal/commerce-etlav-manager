@@ -159,8 +159,8 @@ CommerceETLAV Users are conceptual business actors; the MVP does not require use
 | Authentication | Simulated | Real authentication methods |
 | Authorization | Not implemented | Roles and permissions |
 | Business Validation | Minimal; Generator produces valid scenarios | Full business rules and validation |
-| Data Quality | Valid, complete, unique events | Invalid events, duplicates, missing data, late arrivals |
-| Reliability | No simulated failures | Retries, recovery, ordering checks, and deduplication |
+| Data Quality | Valid, complete, unique logical events | Invalid events, missing data, late arrivals |
+| Reliability | Duplicate delivery detection and deterministic object overwrites | Advanced retries, recovery, ordering checks, and persistent deduplication |
 | Business Events | Seven MVP event types | Additional event types and lifecycle transitions |
 
 Advanced features are planning possibilities, not implementation commitments.
