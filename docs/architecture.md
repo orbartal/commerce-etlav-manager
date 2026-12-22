@@ -382,10 +382,10 @@ Free-text fields support semantic AI/ML analysis.
 CommerceETLAV uses Docker Compose to run the complete platform locally.
 
 The proposed final architecture contains **20 Docker containers**:
-
-- **6 application containers** — CommerceETLAV microservices, Website, and Tester.
-- **12 infrastructure containers** — third-party services.
-- **2 initialization containers** — initialization utilities.
+- **6 application containers** — Generator, Ingestor, Analyzer, Thinker, Presenter, and Website.
+- **10 infrastructure containers** — third-party infrastructure services.
+- **2 test containers** — Tester and InfraGate.
+- **2 initialization containers** — airflow-init and minio-init.
 
 In production:
 - 16 containers run continuously. 6 dockers I created and 10 are third party.
