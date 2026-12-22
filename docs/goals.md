@@ -94,9 +94,9 @@ Structured fields use narrow, well-defined types that can be processed using SQL
 Example questions include:
 
 - What is the total revenue per day?
-- Which products have the highest conversion rate?
-- Which countries generate the most orders?
-- Where do customers leave the purchase funnel?
+- Which products have the highest conversion rate? (Advanced version only.)
+- Which products appear in the most orders?
+- Where do customers leave the purchase funnel? (Advanced version only.)
 - Which products experienced an increase in returns? (Advanced version only.)
 
 ## 1.6 AI/ML Analysis
