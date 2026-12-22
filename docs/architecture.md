@@ -214,7 +214,7 @@ Infrastructure configuration and required infrastructure Dockerfiles are owned b
 
 A few microservices use SQL DB, and each has its own dedicated PostgreSQL instance, which it exclusively owns. \
 Thus, there are several independent PostgreSQL instances, one for each microservice that use SQL DB. \
-Microservices that use PostgreSQL: Tester, InfraGate, Airflow and Superset (the last two share SQL instance).
+Microservices that use PostgreSQL: Tester, Generator, InfraGate, Airflow and Superset (the last two share SQL instance).
 
 Two additional Docker containers only initialize data/configuration and then exit. 
 This is their sole purpose; unlike the other containers, they do not continue running in production. 
@@ -336,13 +336,11 @@ The data model represents understandable commerce concepts such as:
 - Customers.
 - Products.
 - Sessions.
-- Searches.
-- Product views.
 - Shopping carts.
 - Orders.
 - Purchases.
 
-Future scope: Returns and Reviews.
+Future scope: Product views, Searches, Returns and Reviews.
 
 Events contain mostly structured fields and at least one optional free-text field.
 
