@@ -390,7 +390,11 @@ The proposed final architecture contains **20 Docker containers**:
 In production:
 - 16 containers run continuously. 6 dockers I created and 10 are third party.
 - 2 containers run only during initialization: airflow-init and minio-init.
-- 2 containers runs only during testing. It is the end-to-end tester I created.
+- 2 containers runs only in tests environment. It is the end-to-end tester I created.
+
+Test environment:
+- Tester and InfraGate run continuously as REST services.
+- Individual E2E test tasks execute on demand.
 
 The architecture is designed for a single-machine, non-production demonstration.
 
@@ -446,7 +450,7 @@ These databases are not shown in the table.
 
 3. **Tester Container**
    - `tester` is an external black-box testing application.
-   - It runs on demand and exits when testing is complete.
+   - Tester runs continuously as a REST service and executes individual E2E test tasks on demand.
    - It validates the platform through documented public APIs and the Website.
 
 4. **Initialization Containers**
