@@ -422,9 +422,7 @@ Example `ORDER_ITEM_ADDED` event:
 }
 ```
 
-This example is illustrative.
-
-The final field requirements and timestamp ownership will be defined in subsequent revisions.
+This example is illustrative. It follows the MVP event schema and timestamp ownership rules.
 
 ### Ingestor Storage Envelope
 
