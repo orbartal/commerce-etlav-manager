@@ -212,10 +212,6 @@ Note 2: Each application repository owns its application source code and Dockerf
 
 Infrastructure configuration and required infrastructure Dockerfiles are owned by `commerce-etlav-manager`.
 
-A few microservices use SQL DB, and each has its own dedicated PostgreSQL instance, which it exclusively owns. \
-Thus, there are several independent PostgreSQL instances, one for each microservice that use SQL DB. \
-Microservices that use PostgreSQL: Tester, Generator, InfraGate, Airflow and Superset (the last two share SQL instance).
-
 The following services use PostgreSQL:
 - Generator: Predefined scenarios and original commerce events.
 - Tester: Test scenarios, execution tasks, and reports.
@@ -362,7 +358,7 @@ Example:
   "schemaVersion": 1,
   "eventId": "a7f00000-0000-4000-8000-000000000042",
   "tenantId": "PBE",
-  "datasetId": "550e8400-e29b-41d4-a716-446655440000",
+  "datasetId": "550e8400-e29b-41d4-a716-446655440042",
   "eventSequence": 3,
   "eventType": "ORDER_ITEM_ADDED",
   "retailClientId": "CLIENT-001",
